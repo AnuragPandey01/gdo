@@ -56,6 +56,13 @@ func initConfig() {
 		viper.SetConfigName(".gdo")
 		
 		cfgFile = filepath.Join(appConfigPath,".gdo.yaml")
+		
+		//create config file if not exists
+		if _, err := os.Open(cfgFile); err != nil{
+			if _, err := os.Create(cfgFile); err != nil{
+				panic(err)
+			}
+		}
 	}
 	
 	viper.AutomaticEnv() // read in environment variables that match

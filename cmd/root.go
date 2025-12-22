@@ -14,13 +14,11 @@ import (
 
 var cfgFile string
 
-
 var rootCmd = &cobra.Command{
 	Use:   "gdo",
 	Short: "",
-	Long: ``,
+	Long:  ``,
 }
-
 
 func Execute() {
 	err := rootCmd.Execute()
@@ -43,9 +41,9 @@ func initConfig() {
 		// Find home directory.
 		configDir, err := os.UserConfigDir()
 		cobra.CheckErr(err)
-		
+
 		appConfigPath := filepath.Join(configDir, "gdo")
-		
+
 		if err := os.MkdirAll(appConfigPath, 0755); err != nil {
 			cobra.CheckErr(err)
 		}
@@ -54,10 +52,21 @@ func initConfig() {
 		viper.AddConfigPath(appConfigPath)
 		viper.SetConfigType("yaml")
 		viper.SetConfigName(".gdo")
-		
-		cfgFile = filepath.Join(appConfigPath,".gdo.yaml")
+
+		cfgFile = filepath.Join(appConfigPath, ".gdo.yaml")
+
+		//create config file if not exists
+		if _, err := os.Stat(cfgFile); err != nil {
+			if os.IsNotExist(err) {
+				file, err := os.Create(cfgFile)
+				if err != nil {
+					panic(err)
+				}
+				defer file.Close()
+			}
+		}
 	}
-	
+
 	viper.AutomaticEnv() // read in environment variables that match
 
 	// If a config file is found, read it in.
